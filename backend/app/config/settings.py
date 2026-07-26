@@ -38,6 +38,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # サードパーティ
+    'rest_framework',
+    # ローカルアプリ
+    'todo',
 ]
 
 MIDDLEWARE = [
@@ -73,10 +77,25 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+
+def _read_secret(name: str) -> str:
+    """Docker secrets ファイルから値を読み込む。なければ環境変数にフォールバック。"""
+    try:
+        with open(f"/run/secrets/{name}") as f:
+            return f.read().strip()
+    except FileNotFoundError:
+        return os.environ.get(name.upper(), '')
+
+
+# MySQL用DB設定
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'todo_db',
+        'USER': 'todo_user',
+        'PASSWORD': _read_secret('mysql_user_password'),
+        'HOST': 'db',  # docker-composeサービス名
+        'PORT': '3306',
     }
 }
 

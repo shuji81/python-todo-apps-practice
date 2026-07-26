@@ -1,0 +1,196 @@
+openapi: 3.0.3
+info:
+  title: TODOアプリAPI
+  version: 1.0.0
+  description: |
+    TODOアプリのAPI仕様書。画面・機能設計に基づき、今後詳細を追記予定。
+servers:
+  - url: http://localhost:8000
+paths:
+  /user:
+    get:
+      summary: ユーザー情報取得
+      responses:
+        '200':
+          description: 'ユーザー情報'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  username:
+                    type: string
+                  email:
+                    type: string
+        '401':
+          description: '未認証'
+  /register:
+    post:
+      summary: ユーザー登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '201':
+          description: ユーザー登録成功
+        '400':
+          description: 入力エラー
+  /projects:
+    get:
+      summary: プロジェクト一覧取得
+      responses:
+        '200':
+          description: プロジェクト一覧
+  /projects/create:
+    post:
+      summary: プロジェクト作成（管理者のみ）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses:
+        '201':
+          description: プロジェクト作成成功
+        '403':
+          description: 権限エラー
+  /projects/{id}/edit:
+    post:
+      summary: プロジェクト編集（管理者のみ）
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+      responses:
+        '200':
+          description: プロジェクト編集成功
+        '403':
+          description: 権限エラー
+  /projects/{id}/users/add:
+    post:
+      summary: プロジェクトにユーザー追加（管理者のみ）
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_id:
+                  type: integer
+      responses:
+        '200':
+          description: ユーザー追加成功
+        '403':
+          description: 権限エラー
+  /projects/{id}/todos:
+    get:
+      summary: プロジェクト内TODO一覧取得
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: TODO一覧
+  /projects/{id}/todos/create:
+    post:
+      summary: TODO作成
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '201':
+          description: TODO作成成功
+  /projects/{id}/todos/{todo_id}/edit:
+    post:
+      summary: TODO編集
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: todo_id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '200':
+          description: TODO編集成功
+  /projects/{id}/todos/{todo_id}/delete:
+    post:
+      summary: TODO削除
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: todo_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: TODO削除成功
