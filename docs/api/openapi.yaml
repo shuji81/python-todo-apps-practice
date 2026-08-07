@@ -5,14 +5,14 @@ info:
   description: |
     TODOアプリのAPI仕様書。画面・機能設計に基づき、今後詳細を追記予定。
 servers:
-  - url: http://localhost:8000
+  - url: http://localhost:8000/api
 paths:
-  /user:
+  /login:
     get:
-      summary: ユーザー情報取得
+      summary: ログイン中のユーザー情報
       responses:
         '200':
-          description: 'ユーザー情報'
+          description: ユーザー情報
           content:
             application/json:
               schema:
@@ -25,10 +25,10 @@ paths:
                   email:
                     type: string
         '401':
-          description: '未認証'
-  /register:
+          description: 未認証
+  /users:
     post:
-      summary: ユーザー登録
+      summary: ユーザー
       requestBody:
         required: true
         content:
@@ -47,13 +47,12 @@ paths:
           description: 入力エラー
   /projects:
     get:
-      summary: プロジェクト一覧取得
+      summary: プロジェクト一覧
       responses:
         '200':
           description: プロジェクト一覧
-  /projects/create:
     post:
-      summary: プロジェクト作成（管理者のみ）
+      summary: プロジェクト（管理者のみ）
       requestBody:
         required: true
         content:
@@ -68,9 +67,9 @@ paths:
           description: プロジェクト作成成功
         '403':
           description: 権限エラー
-  /projects/{id}/edit:
-    post:
-      summary: プロジェクト編集（管理者のみ）
+  /projects/{id}:
+    patch:
+      summary: プロジェクト（管理者のみ）
       parameters:
         - in: path
           name: id
@@ -91,9 +90,9 @@ paths:
           description: プロジェクト編集成功
         '403':
           description: 権限エラー
-  /projects/{id}/users/add:
+  /projects/{id}/users:
     post:
-      summary: プロジェクトにユーザー追加（管理者のみ）
+      summary: プロジェクトメンバー（管理者のみ）
       parameters:
         - in: path
           name: id
@@ -110,13 +109,13 @@ paths:
                 user_id:
                   type: integer
       responses:
-        '200':
+        '201':
           description: ユーザー追加成功
         '403':
           description: 権限エラー
   /projects/{id}/todos:
     get:
-      summary: プロジェクト内TODO一覧取得
+      summary: プロジェクト内TODO一覧
       parameters:
         - in: path
           name: id
@@ -126,9 +125,8 @@ paths:
       responses:
         '200':
           description: TODO一覧
-  /projects/{id}/todos/create:
     post:
-      summary: TODO作成
+      summary: プロジェクト内TODO
       parameters:
         - in: path
           name: id
@@ -149,9 +147,9 @@ paths:
       responses:
         '201':
           description: TODO作成成功
-  /projects/{id}/todos/{todo_id}/edit:
-    post:
-      summary: TODO編集
+  /projects/{id}/todos/{todo_id}:
+    patch:
+      summary: TODO
       parameters:
         - in: path
           name: id
@@ -177,9 +175,8 @@ paths:
       responses:
         '200':
           description: TODO編集成功
-  /projects/{id}/todos/{todo_id}/delete:
-    post:
-      summary: TODO削除
+    delete:
+      summary: TODO
       parameters:
         - in: path
           name: id
@@ -192,5 +189,73 @@ paths:
           schema:
             type: integer
       responses:
-        '200':
+        '204':
           description: TODO削除成功
+  /todos:
+    post:
+      summary: TODO新規作成
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoPostRequest'
+      responses:
+        '201':
+          description: TODO作成成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoPostResponse'
+        '400':
+          description: 入力エラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+
+components:
+  schemas:
+    TodoPostRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          default: ''
+        status:
+          type: string
+          enum: [open, progress, pending, review, done]
+          default: open
+    TodoPostResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        status:
+          type: string
+          enum: [open, progress, pending, review, done]
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    ValidationError:
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          type: string
