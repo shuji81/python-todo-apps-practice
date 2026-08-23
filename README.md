@@ -106,4 +106,4 @@ pytest -k "test_create"
 
 ## シーケンス図生成デモ
 
-<div><video controls src="./docs/demo-movie/sequence-generate.mp4" muted="false"></video></div>
+[デモ動画を見る](./docs/demo-movie/sequence-generate.mp4)
