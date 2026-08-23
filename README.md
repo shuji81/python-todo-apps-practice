@@ -103,3 +103,7 @@ pytest -k "test_create"
 ## 目的
 - Python/Django REST FrameworkとNext.jsの連携学習
 - TODOアプリのAPI/フロント実装
+
+## シーケンス図生成デモ
+
+<div><video controls src="./docs/demo-movie/sequence-generate.mp4" muted="false"></video></div>
