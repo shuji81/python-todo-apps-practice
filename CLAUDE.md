@@ -1,0 +1,42 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## 概要
+
+TODO アプリのモノレポ（学習用）。`backend/` は Django REST Framework、`frontend/` は Next.js（現状は create-next-app の雛形のみ）、DB は MySQL 8.4。すべて `docker-compose.yml` で起動する。バックエンド固有のガイドは `backend/CLAUDE.md` にある。
+
+回答・ドキュメント・コメントは日本語で書く（README、プロンプト、PR テンプレートがすべて日本語）。
+
+## コマンド
+
+```bash
+# 全サービス起動（backend は db のヘルスチェック通過後に起動）
+docker compose up -d --build
+
+# バックエンドのテスト（pytest は requirements-dev.txt のみに含まれ、本番イメージには入らない。
+# コンテナを再作成すると消えるので、その都度インストールが必要）
+docker compose exec backend pip install -r requirements-dev.txt
+docker compose exec backend pytest
+docker compose exec backend pytest app/todo/tests/test_models.py::TestTodoModel::test_str_returns_title
+
+# マイグレーション（todo/migrations/ にはまだ __init__.py しかない）
+docker compose exec backend python app/manage.py makemigrations
+docker compose exec backend python app/manage.py migrate
+```
+
+`docker compose up` の前に `secrets/mysql_root_password` と `secrets/mysql_user_password` が必要（Git 管理外）。
+
+## 設計ドキュメント（実装との整合を取る対象）
+
+- `docs/api/openapi.yaml`: API 仕様
+- `docs/database/ER図.md`: DB 定義
+- `docs/sequences/*.md`: API ごとの Mermaid シーケンス図（雛形は `_template.md`）
+- `docs/TODOアプリ設計.md`: 画面一覧と URL 一覧（ログインやプロジェクトなど、未実装の将来構想を含む）
+
+## Git / PR
+
+- ブランチは `feature/*` から `develop` に向けて作成し、`main` には直接 push しない。
+- PR は `.github/PULL_REQUEST_TEMPLATE.md` に沿って日本語で書き、まず Draft で作成する。
+- コミットメッセージは `chore: ...` のような prefix に日本語の本文を続ける。
+- 新しいパッケージを追加したら `requirements.txt`（開発専用なら `requirements-dev.txt`）または `package.json` を更新する。
