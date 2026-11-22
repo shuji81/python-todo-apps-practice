@@ -19,6 +19,7 @@ docker compose up -d --build
 docker compose exec backend pip install -r requirements-dev.txt
 docker compose exec backend pytest
 docker compose exec backend pytest app/todo/tests/test_models.py::TestTodoModel::test_str_returns_title
+docker compose exec backend pytest --cov=todo --cov-branch --cov-report=term-missing  # カバレッジ（目標 90%）
 
 # マイグレーション（todo/migrations/ にはまだ __init__.py しかない）
 docker compose exec backend python app/manage.py makemigrations
@@ -33,6 +34,17 @@ docker compose exec backend python app/manage.py migrate
 - `docs/database/ER図.md`: DB 定義
 - `docs/sequences/*.md`: API ごとの Mermaid シーケンス図（雛形は `_template.md`）
 - `docs/TODOアプリ設計.md`: 画面一覧と URL 一覧（ログインやプロジェクトなど、未実装の将来構想を含む）
+
+## スキル・サブエージェント
+
+`.claude/` にのみ置く（GitHub Copilot 用の `.github/prompts/` などは廃止済み）。規約そのものは `backend/CLAUDE.md` にまとめ、スキルとエージェントからはそこを参照する。
+
+- `/generate-unit-test`: 指定した関数のユニットテストを生成・補完し、カバレッジを測る
+- `/generate-code-from-sequence`: `docs/sequences/*.md` のシーケンス図からコードを実装する
+- `/generate-sequence-from-code`: コードからシーケンス図を逆生成する
+- `backend-code-reviewer` エージェント: 設計ドキュメントとの整合性と規約を確認するレビュー（読み取り専用）
+
+新しいスキルを作るときは組み込みの `skill-creator`、エージェントを作るときは `/agents` を使う。
 
 ## Git / PR
 
