@@ -1,7 +1,6 @@
 """PATCH /api/todos/{id}/（TODO 部分更新）のテスト。
 
-openapi.yaml に未定義のため、期待値は backend/CLAUDE.md の規約（入力エラーは 400、対象なしは 404）、
-TodoPostRequest のバリデーション条件、TodoPostResponse の形式に基づく。
+期待値は docs/api/openapi.yaml の PATCH /todos/{id} と TodoPatchInput に基づく。
 """
 
 import pytest

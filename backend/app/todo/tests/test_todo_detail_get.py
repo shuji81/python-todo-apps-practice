@@ -1,7 +1,6 @@
 """GET /api/todos/{id}/（TODO 詳細取得）のテスト。
 
-openapi.yaml に未定義のため、期待値は backend/CLAUDE.md の規約（対象なしは 404）と
-TodoPostResponse の形式に基づく。
+期待値は docs/api/openapi.yaml の GET /todos/{id} に基づく。
 """
 
 import pytest

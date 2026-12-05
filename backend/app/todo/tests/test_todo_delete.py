@@ -1,7 +1,6 @@
 """DELETE /api/todos/{id}/（TODO 削除）のテスト。
 
-openapi.yaml に未定義のため、期待値は backend/CLAUDE.md の規約（対象なしは 404）と、
-プロジェクト内 TODO 削除 API（204）の仕様に基づく。
+期待値は docs/api/openapi.yaml の DELETE /todos/{id} に基づく。
 """
 
 import pytest

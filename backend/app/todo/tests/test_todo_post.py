@@ -1,6 +1,6 @@
 """POST /api/todos/（TODO 新規作成）のテスト。
 
-期待値は docs/api/openapi.yaml の TodoPostRequest / TodoPostResponse / ValidationError と、
+期待値は docs/api/openapi.yaml の TodoInput / Todo / ValidationError と、
 docs/sequences/todo-post.md に基づく。
 """
 
