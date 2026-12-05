@@ -192,6 +192,18 @@ paths:
         '204':
           description: TODO削除成功
   /todos:
+    get:
+      summary: TODO一覧取得
+      description: 登録済みの TODO を作成日時の新しい順で返す。0 件の場合は空配列を返す。
+      responses:
+        '200':
+          description: TODO一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todo'
     post:
       summary: TODO新規作成
       requestBody:
@@ -199,30 +211,81 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TodoPostRequest'
+              $ref: '#/components/schemas/TodoInput'
       responses:
         '201':
           description: TODO作成成功
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TodoPostResponse'
+                $ref: '#/components/schemas/Todo'
         '400':
           description: 入力エラー
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ValidationError'
+  /todos/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        description: TODO の ID。整数以外を指定した場合は 404
+        schema:
+          type: integer
+    get:
+      summary: TODO詳細取得
+      responses:
+        '200':
+          description: TODO詳細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '404':
+          description: 指定した ID の TODO が存在しない（ボディなし）
+    patch:
+      summary: TODO部分更新
+      description: 指定した項目だけを更新する。項目を 1 つも指定しない場合も保存は行い（updated_at のみ更新される）、現在の値を返す。入力チェックは TODO の存在確認より先に行う。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoPatchInput'
+      responses:
+        '200':
+          description: TODO更新成功（更新後の TODO を返す）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          description: 入力エラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '404':
+          description: 指定した ID の TODO が存在しない（ボディなし）
+    delete:
+      summary: TODO削除
+      responses:
+        '204':
+          description: TODO削除成功（ボディなし）
+        '404':
+          description: 指定した ID の TODO が存在しない（ボディなし）
 
 components:
   schemas:
-    TodoPostRequest:
+    TodoInput:
       type: object
       required:
         - title
       properties:
         title:
           type: string
+          minLength: 1
           maxLength: 255
         description:
           type: string
@@ -231,7 +294,20 @@ components:
           type: string
           enum: [open, progress, pending, review, done]
           default: open
-    TodoPostResponse:
+    TodoPatchInput:
+      type: object
+      description: すべて任意。指定しなかった項目は現在の値のまま。id / created_at / updated_at は指定しても無視する。
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        description:
+          type: string
+        status:
+          type: string
+          enum: [open, progress, pending, review, done]
+    Todo:
       type: object
       properties:
         id:
