@@ -39,7 +39,7 @@ docker compose exec backend python app/manage.py migrate
 
 `.claude/` にのみ置く（GitHub Copilot 用の `.github/prompts/` などは廃止済み）。規約そのものは `backend/CLAUDE.md` にまとめ、スキルとエージェントからはそこを参照する。
 
-- `/generate-unit-test`: 指定した関数のユニットテストを生成・補完し、カバレッジを測る
+- `/generate-unit-test`: 指定したエンドポイントのテストを生成・補完し（DB はモック）、カバレッジを測る
 - `/generate-code-from-sequence`: `docs/sequences/*.md` のシーケンス図からコードを実装する
 - `/generate-sequence-from-code`: コードからシーケンス図を逆生成する
 - `backend-code-reviewer` エージェント: 設計ドキュメントとの整合性と規約を確認するレビュー（読み取り専用）

@@ -4,8 +4,8 @@
 
 - backend コンテナは `gunicorn` で動くため、コードを変更しても自動リロードされない。変更後は再起動する。
 - `pytest.ini` では `pythonpath=app` を設定している。コンテナ内では `PYTHONPATH=/backend/app` も設定されているため、import は `from todo.models import ...` の形になる。
-- DB の HOST は `db`（compose のサービス名）に固定されている。そのため、DB を使うテストは実質コンテナ内でしか動かない。DB パスワードは `/run/secrets/mysql_user_password` から読み込み、ファイルがなければ環境変数 `MYSQL_USER_PASSWORD` を使う。
-- `app/todo/tests/test_models.py` は仮置きで、`@pytest.mark.django_db` が付いていないため DB を使うテストは失敗する。
+- DB の HOST は `db`（compose のサービス名）に固定されている。DB パスワードは `/run/secrets/mysql_user_password` から読み込み、ファイルがなければ環境変数 `MYSQL_USER_PASSWORD` を使う。テストは DB をモックするため、DB には接続しない（下記「テスト規約」）。
+- `app/todo/tests/test_models.py` は旧方針（モジュール単位）の仮置き。DB をモックしていないため `Todo.objects.create` のテストは失敗する。エンドポイント単位のテストに置き換えたら削除する。
 - `config/todo/urls.py` は使われていない空ファイル。実際のルーティングは `todo/urls.py`（`config/urls.py` から `api/` で読み込まれる）。
 
 ## アーキテクチャ（MTV + Service）
@@ -24,12 +24,27 @@ Request → View (views.py, APIView) → Service (services.py) → Model (models
 
 `/generate-unit-test` と `backend-code-reviewer` はこの規約に従う。
 
-- テストは `app/todo/tests/test_{対象モジュール}.py` に置く（例: `services.py` → `test_services.py`）。
-- テストクラス名は `Test{対象クラス名または処理名}`、メソッド名は英語で `test_{観点}_{条件}` とし、意図を日本語コメントで補足する（例: `test_get_todo_returns_none_when_not_found`）。
-- DB を使うテストには `@pytest.mark.django_db` を付け、ORM は実際にテスト DB を使う（Model や ORM をモックしない）。モック（`pytest-mock` の `mocker` を優先）は、DB 障害の再現や外部 API など、実物では再現しにくい依存に限って使う。
-- View のテストは DRF の `APIClient` を使い、URL 経由でステータスコードとレスポンスボディを確認する。
-- 観点は「正常系・準正常系（入力エラー / 対象なし）・データ組み合わせ（境界値、`parametrize`）・障害発生時」の 4 カテゴリ。対象に該当しないカテゴリは、理由を書いたうえで省略してよい。
-- カバレッジの目標は `todo` アプリの分岐カバレッジ 90% 以上。次のコマンドで測る:
+### 方針：エンドポイント単位でテストし、モックは外部との通信だけ
+
+モジュール（View / Serializer / Service）ごとにテストすると、層の間の IF を変えるたびにテストの修正が必要になり、リファクタしにくくなる。そのため、テストは **エンドポイント × HTTP メソッド** を単位とし、HTTP の入出力だけを検証する。
+
+- **呼び出し方**: DRF の `APIClient` で URL（例: `/api/todos/`）を呼ぶ。View・Serializer・Service のクラスやメソッドを直接呼んだり、モックしたりしない。
+- **検証するもの**: ステータスコードとレスポンスボディを `docs/api/openapi.yaml` と照合する。必要に応じて、DB モックに渡された値（保存される内容）も確認する。
+- **モックするもの**: DB 接続や外部 API など、外部との通信が発生する処理だけ（`pytest-mock` の `mocker` を使う）。テスト用 DB は環境に依存するため使わない。
+  - DB は `app/todo/tests/conftest.py` の `todo_db` フィクスチャで、`Todo.objects`（マネージャ）と `Todo.save` / `Todo.delete` をまとめて差し替える。ORM の戻り値は `Todo(id=1, title=..., created_at=...)` のようにメモリ上で組み立てる。
+  - `@pytest.mark.django_db` は付けない。付けなければ pytest-django が実 DB へのアクセスをエラーにするため、モック漏れにすぐ気づける。
+  - 「障害発生時」は DB モックに `side_effect=DatabaseError` を設定して再現する。
+
+### ファイル・命名
+
+- テストは `app/todo/tests/test_{リソース}_{操作}.py` に置き、シーケンス図のファイル名と合わせる（例: `docs/sequences/todo-post.md` → `test_todo_post.py`）。
+- テストクラス名は `Test{リソース}{操作}`（例: `TestTodoPost`）、メソッド名は英語で `test_{観点}_{条件}` とし、意図を日本語コメントで補足する（例: `test_returns_404_when_not_found`）。
+
+### 観点とカバレッジ
+
+- 観点は「正常系・準正常系（入力エラー 400 / 対象なし 404）・データ組み合わせ（境界値、`parametrize`）・障害発生時」の 4 カテゴリ。該当しないカテゴリは、理由を書いたうえで省略してよい。
+- 期待値は実装ではなく、`openapi.yaml` と `docs/sequences/` のシーケンス図から決める。
+- カバレッジの目標は `todo` アプリの分岐カバレッジ 90% 以上（エンドポイントのテストだけで達成する）。次のコマンドで測る:
 
 ```bash
 docker compose exec backend pytest --cov=todo --cov-branch --cov-report=term-missing

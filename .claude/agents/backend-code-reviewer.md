@@ -27,8 +27,9 @@ tools: Read, Grep, Glob
    3. **DB 定義との整合性**：フィールド型、最大長、NULL 可否、デフォルト値、選択肢、マイグレーションの有無
    4. **アーキテクチャ規約**：`request` / `Response` を View の外で扱っていないか。Service の戻り値の規約（`None` / `False`）や、Serializer の使い方が守られているか
    5. **テストの網羅性**：
-      - 対象コードの分岐（`if`、`try/except`、`None` や `False` を返す経路、400 / 404 の経路）ごとに、対応するテストがあるかを突き合わせる
-      - テスト規約（命名、`django_db`、4 カテゴリ）に従っているか
+      - エンドポイント × HTTP メソッドごとにテストファイル（`test_{リソース}_{操作}.py`）があるか
+      - 対象コードの分岐（`if`、`try/except`、`None` や `False` を返す経路、400 / 404 の経路）ごとに、URL 経由で通るテストがあるかを突き合わせる
+      - テスト規約に従っているか：`APIClient` で URL を呼んでいるか、View・Serializer・Service を直接呼んだりモックしたりしていないか、DB は `todo_db` フィクスチャでモックし `django_db` を付けていないか、命名、4 カテゴリ
       - 分岐カバレッジ 90% に届かないと見込まれる場合は、未テストの分岐を列挙する
       - 実測値はこのエージェントでは取れない。報告の末尾で `docker compose exec backend pytest --cov=todo --cov-branch --cov-report=term-missing` の実行を案内する
 4. レポートを出力する。

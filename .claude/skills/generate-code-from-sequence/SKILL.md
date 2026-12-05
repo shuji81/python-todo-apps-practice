@@ -65,5 +65,5 @@ disable-model-invocation: true
 変更ファイル：
 - backend/app/todo/serializers.py：title を必須化
 図との差分：なし（全 6 ステップ反映済み）
-次の作業：/generate-unit-test backend/app/todo/views.py TodoListView.post
+次の作業：/generate-unit-test POST /api/todos/
 ```
