@@ -246,7 +246,7 @@ paths:
           description: 指定した ID の TODO が存在しない（ボディなし）
     patch:
       summary: TODO部分更新
-      description: 指定した項目だけを更新する。項目を 1 つも指定しない場合は更新せずに現在の値を返す。入力チェックは TODO の存在確認より先に行う。
+      description: 指定した項目だけを更新する。項目を 1 つも指定しない場合も保存は行い（updated_at のみ更新される）、現在の値を返す。入力チェックは TODO の存在確認より先に行う。
       requestBody:
         required: true
         content:
