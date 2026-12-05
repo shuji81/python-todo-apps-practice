@@ -9,7 +9,14 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
+from rest_framework.test import APIClient
 from todo.models import Todo
+
+
+@pytest.fixture
+def client() -> APIClient:
+    """API を URL 経由で呼び出すクライアント。"""
+    return APIClient()
 
 
 @pytest.fixture

@@ -18,7 +18,7 @@ docker compose up -d --build
 # コンテナを再作成すると消えるので、その都度インストールが必要）
 docker compose exec backend pip install -r requirements-dev.txt
 docker compose exec backend pytest
-docker compose exec backend pytest app/todo/tests/test_models.py::TestTodoModel::test_str_returns_title
+docker compose exec backend pytest app/todo/tests/test_todo_post.py::TestTodoPost::test_returns_201_with_title_only
 docker compose exec backend pytest --cov=todo --cov-branch --cov-report=term-missing  # カバレッジ（目標 90%）
 
 # マイグレーション（todo/migrations/ にはまだ __init__.py しかない）

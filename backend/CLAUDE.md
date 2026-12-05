@@ -5,7 +5,6 @@
 - backend コンテナは `gunicorn` で動くため、コードを変更しても自動リロードされない。変更後は再起動する。
 - `pytest.ini` では `pythonpath=app` を設定している。コンテナ内では `PYTHONPATH=/backend/app` も設定されているため、import は `from todo.models import ...` の形になる。
 - DB の HOST は `db`（compose のサービス名）に固定されている。DB パスワードは `/run/secrets/mysql_user_password` から読み込み、ファイルがなければ環境変数 `MYSQL_USER_PASSWORD` を使う。テストは DB をモックするため、DB には接続しない（下記「テスト規約」）。
-- `app/todo/tests/test_models.py` は旧方針（モジュール単位）の仮置き。DB をモックしていないため `Todo.objects.create` のテストは失敗する。エンドポイント単位のテストに置き換えたら削除する。
 - `config/todo/urls.py` は使われていない空ファイル。実際のルーティングは `todo/urls.py`（`config/urls.py` から `api/` で読み込まれる）。
 
 ## アーキテクチャ（MTV + Service）
