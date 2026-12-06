@@ -21,7 +21,7 @@ docker compose exec backend pytest
 docker compose exec backend pytest app/todo/tests/test_todo_post.py::TestTodoPost::test_returns_201_with_title_only
 docker compose exec backend pytest --cov=todo --cov-branch --cov-report=term-missing  # カバレッジ（目標 90%）
 
-# マイグレーション（todo/migrations/ にはまだ __init__.py しかない）
+# マイグレーション（初回起動時・マイグレーション追加の取り込み時は migrate。モデル変更時は makemigrations してファイルもコミットする）
 docker compose exec backend python app/manage.py makemigrations
 docker compose exec backend python app/manage.py migrate
 ```

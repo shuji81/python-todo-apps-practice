@@ -17,6 +17,26 @@
 1. `cd frontend`
 2. Next.jsプロジェクト作成
 
+### DB マイグレーション
+
+コンテナを起動したあと、DB にテーブルを作成します。
+
+```bash
+# プロジェクトルートで実行
+docker compose up -d --build
+docker compose exec backend python app/manage.py migrate
+```
+
+- 初回の起動時と、マイグレーションファイルが追加された変更を取り込んだ（pull した）ときに実行してください。
+- `docker compose exec backend python app/manage.py showmigrations` で適用状況を確認できます（`[X]` が適用済み）。
+
+モデル（`models.py`）を変更したときは、マイグレーションファイルを作成してからテーブルに反映し、作成したファイルもコミットします。
+
+```bash
+docker compose exec backend python app/manage.py makemigrations
+docker compose exec backend python app/manage.py migrate
+```
+
 ---
 
 ## テスト実行手順（pytest）
