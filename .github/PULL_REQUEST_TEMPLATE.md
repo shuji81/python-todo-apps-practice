@@ -16,18 +16,20 @@
 
 ## レビューに関して
 レビューする際には、以下のprefix(接頭辞)を付けましょう。
-<!-- for GitHub Copilot review rule -->
+<!-- review prefix rule (Claude のレビューもこの prefix を付ける) -->
 [must] → かならず変更してね  
 [imo] → 自分の意見だとこうだけど修正必須ではないよ(in my opinion)  
 [nits] → ささいな指摘(nitpick) 
 [ask] → 質問  
 [fyi] → 参考情報
-<!-- for GitHub Copilot review  rule-->
+<!-- review prefix rule -->
 
 ## PRのルール
 - まずはDraftでPRを作成する。
 - レビューに出せる状態になったらOpenにする。
-- Copilotをレビュアーに設定し、Copilotのレビューを受ける。
-- Copilotのレビューは1回までとする。理由は、Copilotのレビューはあくまで補助的なものであり、最終的な判断は人間が行うべきだからです。
+- Openにしたら、手元の Claude Code でレビューを受ける。
+  - `/code-review <PR番号> --comment` で、指摘を PR にインラインコメントとして付ける。
+  - backend の変更を含む場合は、`backend-code-reviewer` エージェントで設計ドキュメント・規約との整合性も確認する。
+- Claude のレビューはあくまで補助であり、指摘に対応するかどうかと、マージの最終判断は人間が行う。
 - レビューなしでのdevelopブランチへのマージは原則禁止
 <!-- I want to review in Japanese. -->
