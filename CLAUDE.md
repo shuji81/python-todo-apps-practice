@@ -50,6 +50,8 @@ docker compose exec backend python app/manage.py migrate
 
 - ブランチは `feature/*` から `develop` に向けて作成し、`main` には直接 push しない。
 - PR は `.github/PULL_REQUEST_TEMPLATE.md` に沿って日本語で書き、まず Draft で作成する。
-- レビューは GitHub Copilot ではなく手元の Claude Code で行う。Open にした PR に `/code-review <PR番号> --comment` で指摘をコメントし、backend の変更を含む場合は `backend-code-reviewer` エージェントでも確認する。指摘には PR テンプレートの prefix（`[must]` / `[imo]` / `[nits]` / `[ask]` / `[fyi]`）を付ける。
+- レビューは GitHub Copilot ではなく手元の Claude Code で行う。手順は PR テンプレートの「PRのルール」を正とする。
+  - `/code-review <PR番号> --comment`（組み込みスキル）で指摘を PR にコメントする。コメントには PR テンプレートの prefix（`[must]` / `[imo]` / `[nits]` / `[ask]` / `[fyi]`）を付ける。
+  - `backend/app/todo/` または設計ドキュメントの変更を含む場合は `backend-code-reviewer` でも確認し、レポートを PR にコメントとして貼る。レポートは `ERROR` / `WARNING` / `INFO` の深刻度で出るので、prefix に書き換えなくてよい。
 - コミットメッセージは `chore: ...` のような prefix に日本語の本文を続ける。
 - 新しいパッケージを追加したら `requirements.txt`（開発専用なら `requirements-dev.txt`）または `package.json` を更新する。

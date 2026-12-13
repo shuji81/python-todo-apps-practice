@@ -15,21 +15,22 @@
 本PRの修正に関連する参考資料を記載してください（例：関連するIssueや設計資料など）。
 
 ## レビューに関して
-レビューする際には、以下のprefix(接頭辞)を付けましょう。
-<!-- review prefix rule (Claude のレビューもこの prefix を付ける) -->
+レビューする際には、以下のprefix(接頭辞)を付けましょう。`/code-review` で Claude が付ける PR コメントも同じです。
+
 [must] → かならず変更してね  
 [imo] → 自分の意見だとこうだけど修正必須ではないよ(in my opinion)  
 [nits] → ささいな指摘(nitpick) 
 [ask] → 質問  
 [fyi] → 参考情報
-<!-- review prefix rule -->
 
 ## PRのルール
 - まずはDraftでPRを作成する。
 - レビューに出せる状態になったらOpenにする。
-- Openにしたら、手元の Claude Code でレビューを受ける。
-  - `/code-review <PR番号> --comment` で、指摘を PR にインラインコメントとして付ける。
-  - backend の変更を含む場合は、`backend-code-reviewer` エージェントで設計ドキュメント・規約との整合性も確認する。
+- Openにしたら、手元の Claude Code でレビューを受ける（事前に `gh auth login` で GitHub CLI を認証しておく）。
+  - `/code-review <PR番号> --comment` で、指摘を PR にインラインコメントとして付ける（Claude Code の組み込みスキルなので、インストールは不要）。
+  - `backend/app/todo/` または設計ドキュメント（`docs/api/`、`docs/database/`、`docs/sequences/`）の変更を含む場合は、`backend-code-reviewer` エージェントでも整合性を確認する。
+    - エージェントは PR にコメントを投稿しないため、出力されたレポートを PR にコメントとして貼る。
+    - レポートの指摘は prefix ではなく深刻度で出る。`ERROR` は [must]、`WARNING` は [imo]、`INFO` は [nits] / [fyi] として扱い、`ERROR` が残っている間はマージしない。
 - Claude のレビューはあくまで補助であり、指摘に対応するかどうかと、マージの最終判断は人間が行う。
 - レビューなしでのdevelopブランチへのマージは原則禁止
 <!-- I want to review in Japanese. -->
