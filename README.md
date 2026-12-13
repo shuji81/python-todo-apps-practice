@@ -19,11 +19,22 @@
 `docker compose` は `secrets/` 配下のファイルから MySQL のパスワードを読み込みます。`secrets/` は Git 管理外なので、クローン後に作成してください。
 
 ```bash
+# bash（Git Bash・WSL・macOS・Linux）の場合
 # プロジェクトルートで実行（パスワードは任意の値に置き換える）
 mkdir -p secrets
 printf '%s' 'root-password' > secrets/mysql_root_password
 printf '%s' 'user-password' > secrets/mysql_user_password
 ```
+
+```powershell
+# PowerShell の場合
+# プロジェクトルートで実行（パスワードは任意の値に置き換える）
+New-Item -ItemType Directory -Force secrets | Out-Null
+[IO.File]::WriteAllText("$PWD/secrets/mysql_root_password", 'root-password')
+[IO.File]::WriteAllText("$PWD/secrets/mysql_user_password", 'user-password')
+```
+
+> **注意:** PowerShell の `>` や `Out-File` でファイルを作ると、BOM 付きの UTF-16 や UTF-8 で保存されます。その場合、パスワードの先頭に BOM が付いてしまい、DB に接続できなくなります。上の `WriteAllText` を使ってください（BOM なし・改行なしで書き込めます）。
 
 | ファイル | 用途 |
 |---|---|
@@ -122,7 +133,7 @@ docker compose down
 
 #### 前提
 
-- `backend/` ディレクトリで Python 仮想環境を有効化していること
+- `backend/` 用の Python 仮想環境を作成し、有効化していること
 - `mysqlclient` をビルドできること（MySQL のクライアントライブラリが必要。OS によっては別途インストールが必要）
 
 DB は起動していなくても構いません。
@@ -130,6 +141,7 @@ DB は起動していなくても構いません。
 #### 手順
 
 ```bash
+# プロジェクトルートから backend/ に移動する
 cd backend
 
 # dev 依存パッケージのインストール（初回のみ）
