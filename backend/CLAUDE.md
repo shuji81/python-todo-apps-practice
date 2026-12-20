@@ -2,7 +2,7 @@
 
 ## 注意点
 
-- backend コンテナは `gunicorn` で動くため、コードを変更しても自動リロードされない。変更後は再起動する。
+- `Dockerfile` は `base` / `dev` / `prod` のマルチステージ。`docker compose` は `dev`（`requirements-dev.txt` 入り、`runserver` で自動リロード）を使い、本番は `prod`（gunicorn、dev 依存なし）を使う。`requirements*.txt` を変更したらイメージを作り直す。
 - `pytest.ini` では `pythonpath=app` を設定している。コンテナ内では `PYTHONPATH=/backend/app` も設定されているため、import は `from todo.models import ...` の形になる。
 - DB の HOST は `db`（compose のサービス名）に固定されている。DB パスワードは `/run/secrets/mysql_user_password` から読み込み、ファイルがなければ環境変数 `MYSQL_USER_PASSWORD` を使う。テストは DB をモックするため、DB には接続しない（下記「テスト規約」）。
 - ルーティングは `todo/urls.py` に定義し、`config/urls.py` から `api/` で読み込む。

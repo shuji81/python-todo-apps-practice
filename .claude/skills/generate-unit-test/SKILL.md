@@ -31,8 +31,6 @@ disable-model-invocation: true
 7. 実行して、失敗したら直す。パスはコンテナ内の作業ディレクトリ（`/backend`）からの相対パスになる。
 
    ```bash
-   docker compose exec backend pytest --version   # 失敗したら次の行で入れる
-   docker compose exec backend pip install -r requirements-dev.txt
    docker compose exec backend pytest app/todo/tests/test_{リソース}_{操作}.py --cov=todo --cov-branch --cov-report=term-missing
    ```
 

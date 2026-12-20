@@ -1,5 +1,5 @@
 # Next.js用 Dockerfile
-FROM node:22-alpine
+FROM node:24-alpine
 
 RUN mkdir /frontend
 WORKDIR /frontend/app
