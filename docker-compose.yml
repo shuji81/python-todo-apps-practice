@@ -11,6 +11,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+        # runserver は起動時に DB へ接続するため、restart 時も db が healthy になるまで待たせる
+        restart: true
     secrets:
       - mysql_user_password
 
