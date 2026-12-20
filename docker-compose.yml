@@ -1,7 +1,9 @@
 services:
   backend:
     build:
-      context: backend    
+      context: backend
+      # 開発用ステージ（pytest 入り・runserver で自動リロード）。本番イメージは target 未指定でビルドする
+      target: dev
     volumes:
       - ./backend:/backend
     ports:
@@ -29,7 +31,8 @@ services:
         - mysql_root_password
         - mysql_user_password
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      # localhost（ソケット接続）だと初回起動時の初期化用一時サーバーにも成功するため、TCP で確認する
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
       interval: 10s
       timeout: 5s
       retries: 5

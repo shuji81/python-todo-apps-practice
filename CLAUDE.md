@@ -12,11 +12,11 @@ TODO アプリのモノレポ（学習用）。`backend/` は Django REST Framew
 
 ```bash
 # 全サービス起動（backend は db のヘルスチェック通過後に起動）
+# backend は Dockerfile の dev ステージ（requirements-dev.txt 入り・runserver で自動リロード）でビルドされる
+# requirements*.txt を変更したら --build で作り直す。本番イメージは target 未指定（prod ステージ、gunicorn）
 docker compose up -d --build
 
-# バックエンドのテスト（pytest は requirements-dev.txt のみに含まれ、本番イメージには入らない。
-# コンテナを再作成すると消えるので、その都度インストールが必要）
-docker compose exec backend pip install -r requirements-dev.txt
+# バックエンドのテスト（pytest は dev ステージにのみ含まれる）
 docker compose exec backend pytest
 docker compose exec backend pytest app/todo/tests/test_todo_post.py::TestTodoPost::test_returns_201_with_title_only
 docker compose exec backend pytest --cov=todo --cov-branch --cov-report=term-missing  # カバレッジ（目標 90%）

@@ -58,7 +58,11 @@ docker compose up -d --build
 | backend（API） | http://localhost:8000/api/todos/ |
 | frontend | http://localhost:3000 |
 
-> **注意:** backend は `gunicorn` で動くため、コードを変更しても自動では反映されません。変更後は `docker compose restart backend` で再起動してください。
+> **補足:** `docker-compose.yml` は backend を開発用ステージ（`backend/Dockerfile` の `dev`）でビルドします。Django の `runserver` で動くため、コードを変更すると自動で再読み込みされます。pytest などの開発専用パッケージもイメージに含まれています。
+>
+> `requirements.txt` / `requirements-dev.txt` を変更したときは、`docker compose up -d --build` でイメージを作り直してください。
+>
+> 本番用イメージ（gunicorn で起動し、開発専用パッケージを含まない）は、ステージを指定せずにビルドします: `docker build backend`
 
 ### 3. DB マイグレーション
 
@@ -83,22 +87,15 @@ docker compose exec backend python app/manage.py migrate
 
 ## テスト実行手順（pytest）
 
-> **注意:** `pytest` は開発専用の依存パッケージです。`requirements-dev.txt` で管理しており、本番 Docker イメージには含まれません。
+> **注意:** `pytest` は開発専用の依存パッケージです。`requirements-dev.txt` で管理しており、開発用イメージ（`docker compose` で起動するもの）にだけ含まれ、本番イメージには含まれません。
 
 テストは DB をモックして実行するため、MySQL には接続しません（テスト用 DB も使いません）。DB へのアクセスをモックし忘れると、pytest-django がエラーにします。テストの書き方は `backend/CLAUDE.md` の「テスト規約」を参照してください。
 
 ### Docker 経由での実行
 
-#### 1. テスト用パッケージをコンテナ内にインストールする
+#### 1. テストを実行する
 
-セットアップ手順の「2. コンテナを起動する」を済ませてから実行します。
-
-```bash
-# backend コンテナ内で dev 依存をインストール（コンテナを再作成すると消えるため、その都度必要）
-docker compose exec backend pip install -r requirements-dev.txt
-```
-
-#### 2. テストを実行する
+セットアップ手順の「2. コンテナを起動する」を済ませてから実行します。テスト用パッケージは開発用イメージに含まれているため、インストールは不要です。
 
 ```bash
 # backend コンテナ内で pytest を実行
@@ -121,7 +118,7 @@ docker compose exec backend pytest -k "404"
 docker compose exec backend pytest --cov=todo --cov-branch --cov-report=term-missing
 ```
 
-#### 3. コンテナを停止する
+#### 2. コンテナを停止する
 
 ```bash
 docker compose down
