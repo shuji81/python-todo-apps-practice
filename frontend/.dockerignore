@@ -1,0 +1,2 @@
+# ホストの node_modules がイメージ内で npm install したものを上書きしないように除外する
+app/node_modules
