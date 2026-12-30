@@ -1,3 +1,6 @@
+# AI（Copilot / Claude Code）に読み込ませるローカル資料
+/.ai-context/
+
 /secrets/*
 /backend/app/config/__pycache__/*
   --- IGNORE ---
