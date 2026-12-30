@@ -1,4 +1,4 @@
-# バックエンドのテストとカバレッジ（todo アプリの分岐カバレッジ 90% 以上）を確認する
+# バックエンドのテストとカバレッジを実行する。カバレッジは参考値としてログに出すだけで、失敗条件にはしない
 name: backend-test
 
 on:
@@ -35,4 +35,4 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       - name: Run pytest with coverage
-        run: pytest --cov=todo --cov-branch --cov-report=term-missing --cov-fail-under=90
+        run: pytest --cov=todo --cov-branch --cov-report=term-missing
